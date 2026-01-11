@@ -2,14 +2,14 @@
 Custom integration to integrate Palazzeti ConnBox with Home Assistant.
 
 For more details about this integration, please refer to
-https://github.com/qtnlebrun/hacs-palazetti
+https://github.com/WadohS/hacs-palazetti
 """
 import asyncio
 from datetime import timedelta
 import logging
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import Config, HomeAssistant
+from homeassistant.core_config import Config, HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -19,9 +19,13 @@ from palazzetti_sdk_local_api import Hub
 from .const import (
     CONF_HOST,
     DOMAIN,
-    PLATFORMS,
     STARTUP_MESSAGE,
 )
+
+# ========================================
+# CORRECTION : Ajout de "number" pour activer le contrôle de puissance
+# ========================================
+PLATFORMS = ["climate", "sensor", "number"]  # ✅ "number" ajouté !
 
 SCAN_INTERVAL = timedelta(seconds=10)
 
@@ -40,9 +44,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
         _LOGGER.info(STARTUP_MESSAGE)
 
     host = entry.data.get(CONF_HOST)
-
     hub = Hub(host)
-
     coordinator = PalazzettiDataUpdateCoordinator(hass, hub=hub)
     await coordinator.async_config_entry_first_refresh()
 
@@ -51,12 +53,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
 
     hass.data[DOMAIN][entry.entry_id] = coordinator
 
-    for platform in PLATFORMS:
-        if entry.options.get(platform, True):
-            coordinator.platforms.append(platform)
-            hass.async_add_job(
-                hass.config_entries.async_forward_entry_setup(entry, platform)
-            )
+    # Ici tu n'as plus besoin de for/await dans hass.async_add_job
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
     return True

@@ -8,17 +8,13 @@ from homeassistant.helpers.entity import EntityCategory
 NAME = "Palazzetti"
 DOMAIN = "palazzetti"
 DOMAIN_DATA = f"{DOMAIN}_data"
-VERSION = "0.0.1"
+VERSION = "0.0.6"
 ATTRIBUTION = "Data provided by http://jsonplaceholder.typicode.com/"
-ISSUE_URL = "https://github.com/qtnlebrun/hacs-palazetti/issues"
+ISSUE_URL = "https://github.com/WadohS/hacs-palazetti/issues"
 
 # Icons
 ICON_FIRE = "mdi:fire"
 ICON_INFO = "mdi:information-outline"
-
-# Platforms
-PLATFORMS = [Platform.CLIMATE, Platform.NUMBER, Platform.SENSOR]
-
 
 # Configuration and options
 CONF_ENABLED = "enabled"
